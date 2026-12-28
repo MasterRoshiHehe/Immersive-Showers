@@ -30,7 +30,7 @@ script gives it back to you.
 ## Install
 
 1. Close the game.
-2. Copy `scripts\better_shower.luau` into the `scripts` folder of your VISE folder (the folder with `vise_core.dll` in it).
+2. Download the zip from this page's **Releases** and copy `scripts\better_shower.luau` into the `scripts` folder of your VISE folder (the folder with `vise_core.dll` in it).
 
 The file keeps its old name from before the mod was renamed. To remove the mod, delete it. Distances, speeds and the starting camera are at the top of the file.
 
