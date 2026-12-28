@@ -24,7 +24,7 @@ script gives it back to you.
 | What | Version |
 |---|---|
 | Leonida, Xbox Series version, running on PC through a runtime | **1.0.2.1** |
-| [VISE](https://github.com/letilav0/VISE) | played on **1.0.0** |
+| [VISE](https://github.com/letilav0/VISE) | played on **1.0.0**. **1.2.0** loads it without errors |
 | A controller | |
 
 ## Install
