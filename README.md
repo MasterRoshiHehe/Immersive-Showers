@@ -19,7 +19,7 @@ script gives it back to you.
 - Neither goes through walls. In first person the script steps aside.
 - Plain **Leave** keeps her undressed, without a bathrobe flashing up.
 - **Leave And Dress** becomes **Put On Towel**: Lucia leaves in one of her four bath towels, picked at random. She puts it on once she is out of the shower,
-  with an animation if you also have Immersive Undress (not on this page yet). Without that mod the towel just appears. Jason still gets dressed.
+  with an animation if you also have [Immersive Undress](https://github.com/MasterRoshiHehe/Immersive-Undress). Without that mod the towel just appears. Jason still gets dressed.
 - **Towels in reach**: without clothes near a towel or a towel rack, Lucia gets the prompt **Put On Towel**, indoors and at a Homestead home.
 - **Lucia talks**: now and then she says one of 23 of her own lines on the way in, while washing or on the way out, with a face that fits. The
   recordings are the game's own and are not included.
@@ -70,6 +70,7 @@ The version is the one it is played with. Others may work too. Close the game be
 ## Works together with
 
 - **[Immersive Bodies](https://github.com/MasterRoshiHehe/Immersive-Bodies)**: After a shower she stays undressed or in her towel, and her old clothes are not put back on. Optional.
+- **[Immersive Undress](https://github.com/MasterRoshiHehe/Immersive-Undress)**: She puts her towel on with an animation after a shower, and you can take it off in the wheel. Optional.
 - **[More Outfit Slots](https://github.com/MasterRoshiHehe/More-Outfit-Slots)**: If the Bathrobe outfit is left empty after a shower, Reset in More Outfit Slots can bring it back. Optional.
 
 ## My other Leonida mods
@@ -82,6 +83,7 @@ The version is the one it is played with. Others may work too. Close the game be
 - [Immersive Hair Growth](https://github.com/MasterRoshiHehe/Immersive-Hair-Growth): hair that grows with time
 - [Immersive Gym Training](https://github.com/MasterRoshiHehe/Immersive-Gym-Training): each exercise trains its own muscles
 - [Immersive Needs](https://github.com/MasterRoshiHehe/Immersive-Needs): hunger and thirst
+- [Immersive Undress](https://github.com/MasterRoshiHehe/Immersive-Undress): clothes off and on in layers from the wheel, with animations
 - [Immersive Shop Hours](https://github.com/MasterRoshiHehe/Immersive-Shop-Hours): shops close at night
 - [Immersive Mod Wheel](https://github.com/MasterRoshiHehe/Immersive-Mod-Wheel): a MODS tab in the game's own wheel
 - [Immersive Skate](https://github.com/MasterRoshiHehe/Immersive-Skate): Skate 3 skateboarding, with the board as a weapon too
