@@ -18,7 +18,8 @@ script gives it back to you.
 - Press the **right stick** in to switch between the two.
 - Neither goes through walls. In first person the script steps aside.
 - Plain **Leave** keeps her undressed, without a bathrobe flashing up.
-- **Leave And Dress** becomes **Put On Towel**: Lucia leaves in one of her four bath towels, picked at random. She puts it on once she is out of the shower. Jason still gets dressed.
+- **Leave And Dress** becomes **Put On Towel**: Lucia leaves in one of her four bath towels, picked at random. She puts it on once she is out of the shower,
+  with an animation if you also have Immersive Undress (not on this page yet). Without that mod the towel just appears. Jason still gets dressed.
 - **Towels in reach**: without clothes near a towel or a towel rack, Lucia gets the prompt **Put On Towel**, indoors and at a Homestead home.
 - **Lucia talks**: now and then she says one of 23 of her own lines on the way in, while washing or on the way out, with a face that fits. The
   recordings are the game's own and are not included.
@@ -35,9 +36,9 @@ script gives it back to you.
 ## Install
 
 1. Close the game.
-2. Download the zip from this page's **Releases** and copy its `plugins` and `scripts` folders into your VISE folder (the folder with `vise_core.dll` in it).
+2. Download the zip from this page's **Releases** and copy its `plugins`, `scripts` and `mods` folders into your VISE folder (the folder with `vise_core.dll` in it).
 
-The script keeps its old name from before the mod was renamed. To remove the mod, delete `scripts\better_shower.luau` and `plugins\immersive_showers_voice.asi`.
+The script keeps its old name from before the mod was renamed. To remove the mod, delete `scripts\better_shower.luau`, `plugins\immersive_showers_voice.asi` and `mods\stream\immersive_showers`.
 Distances, speeds, the starting camera and how often she talks are at the top of the script. `voice = false` keeps her silent, and so does leaving out the plugin.
 
 ## Good to know
@@ -92,8 +93,10 @@ The version is the one it is played with. Others may work too. Close the game be
 - **[gta6-immersion-mods](https://github.com/zizizizizizizizizizi/gta6-immersion-mods)** (`shower_cam_unlock`) and
   **Agnaren**'s [Agii's Euphoria](https://github.com/Agnaren/agiis-euphoria): showed which game functions and bones to use. No code is
   taken from either.
+- **Ragingkitttyx**: the towel animation is made from one of their undressing animations for The Sims 4. It was converted for this game, shortened and
+  turned round (`source/reverse_clip.py`).
 - **MasterRoshiHehe**: idea, decisions and playtesting. **Claude**: code and text.
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). It covers this script, not the game.
+MIT, see [LICENSE](LICENSE). It covers this mod's own code, not the game and not the towel animation in `mods/stream`, which stays the work of its author.

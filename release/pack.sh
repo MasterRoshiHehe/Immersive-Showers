@@ -7,5 +7,5 @@ rm -rf dist
 mkdir dist
 (cd release/plugins && sha256sum --check --quiet ../SHA256SUMS)
 (cd release && zip -qr "$zip" plugins)
-zip -qr "$zip" scripts README.md CHANGELOG.md LICENSE
+zip -qr "$zip" scripts mods README.md CHANGELOG.md LICENSE
 unzip -l "$zip"
