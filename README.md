@@ -49,6 +49,14 @@ The file keeps its old name from before the mod was renamed. To remove the mod, 
 
 `tests/run.sh` runs the script against a stand-in for the game. It needs [luau](https://github.com/luau-lang/luau/releases).
 
+## Settings for mods by others
+
+The version is the one it is played with. Others may work too. Close the game before you change an `.ini`.
+
+| Mod | What happens | Settings |
+|---|---|---|
+| [Native First Person](https://github.com/0xAuro/NativeFirstPerson) (0.7.0) | In first person the shower camera steps aside. | Nothing to change |
+
 ## Works together with
 
 - **[Immersive Bodies](https://github.com/MasterRoshiHehe/Immersive-Bodies)**: After a shower she stays undressed or in her towel, and her old clothes are not put back on. Optional.
