@@ -1,4 +1,4 @@
--- better_shower.luau  (Immersive Showers 0.2.1)
+-- better_shower.luau  (Immersive Showers 0.3.0)
 -- While Lucia washes (shower, bathtub or any other washing spot), the game's camera locked
 -- behind her is replaced by one of two cameras:
 --   Free:      the right stick turns the camera around her.
@@ -10,6 +10,7 @@
 -- washes, the game's bathrobe outfit slot gets her washing look (what she wears then: no clothes), so plain Leave,
 -- which puts the bathrobe slot on, has nothing to show. The real bathrobe goes back into the slot as soon as she
 -- wears another slot.
+-- "Leave And Dress" is "Put On Towel" for Lucia: she leaves in one of her four bath towels, picked at random.
 -- Apart from that, only the camera is touched.
 --
 -- Natives and signatures as used by other VISE scripts for Leonida 1.0.2.1 (shower_cam_unlock,
@@ -49,6 +50,23 @@ local BONE_R_HAND = 0xB35ABA83
 local NULL_U64 = "0x0000000000000000"
 local ROBE_OUTFIT = 0xE2C176D8 -- the wardrobe's Bathrobe row slot (catalog_shop_sp), what plain Leave puts on
 local ROBE_AFTER = 1.5 -- seconds in the washing outfit before her look is taken (the game undresses her first)
+local LEAVE_AND_DRESS = 0xD0B32304 -- the game's text of that prompt
+local TOWEL_TEXT = "Put On Towel"
+local BASE_VARIANT = "0x44e21c90"
+local TOWELS = { "affeb862", "8198a85b", "9ffb4e19", "2d540ef6" } -- Lucia's Bath Towels in the wardrobe
+local TOWEL_WATCH = 5.0 -- seconds after leaving in which the game's own clothes are swapped for the towel again
+local TOWEL_SETTLE = 1.5 -- the game may go through more than one outfit slot while it dresses her
+local TOWEL_CHECK = 0.25
+local TOWEL_TRIES = 8
+-- Kinds of clothes that mean the game (or another mod) dressed her over the towel. No underwear, no jewelry.
+local CLOTHES: { [number]: boolean } = {}
+for _, kind in {
+	0xB7174333, 0x3F50F104, 0x1B3E549C, 0x70D4BE6A, 0xB82D0DBA, 0xAC641C9A, 0x690FFEE0, 0x96B79275, 0xE067789F,
+	0xAC82AD6B, 0xA2926F9B, 0x80247D56, 0xA90AE93C, 0xBCFEAD6C, 0xF2A85059, 0xE06D30CE, 0x485EE834, 0x1F46FAEE,
+	0x1D4C528A, 0x917311A8, 0xA0E3AB7F, 0xD7C6BADD, 0x777EC6EF, 0x7B420F92,
+} do
+	CLOTHES[kind] = true
+end
 local RAY_FLAGS = 17 -- map collision (1) + objects (16)
 local RAY_OPTIONS = 4 -- ignore things without collision
 
@@ -89,6 +107,20 @@ local last_fp: boolean? = nil
 local next_reassert = 0.0
 local next_try = 0.0
 local robe = { who = 0, old = nil :: number?, ours = -1, since = 0.0, before = 0 }
+local towel = {
+	list = nil :: number?, -- her washing look with a towel
+	piece = "",
+	look = nil :: any,
+	loaded = false,
+	washed = 0.0, -- seconds in the washing outfit
+	tried = false, -- made (or given up) for this wash
+	left = nil :: number?, -- seconds since she left the wash to put it on
+	next_check = 0.0,
+	tries = 0,
+}
+local last_slot = 0 -- Lucia's outfit slot on the last tick, 0 = not known
+local text_for: boolean? = nil -- whether the prompt has our text now
+local next_text = 0.0
 local yaw, pitch = 0.0, 10.0
 local eff_dist = S.free_distance
 local shot = 1
@@ -383,6 +415,15 @@ local function keep_camera()
 end
 
 local function stop(reason: string, natives: boolean)
+	if reason ~= "busy" and reason ~= "done washing" then
+		last_slot = 0 -- what she wears afterwards was not chosen at the shower
+		if towel.list ~= nil then
+			if natives then
+				call("MISC::_RELEASE_OUTFIT_COLLECTION", "i32->", towel.list)
+			end
+			towel.list, towel.look, towel.loaded, towel.left = nil, nil, false, nil
+		end
+	end
 	if washing or cam ~= nil then
 		log("handed back (" .. reason .. ")")
 	end
@@ -433,6 +474,151 @@ local function washing_now(ped: string): (boolean, string)
 end
 
 -- ============================================================================
+-- Put On Towel (the game's Leave And Dress)
+-- ============================================================================
+local function towel_drop()
+	if towel.list ~= nil then
+		call("MISC::_RELEASE_OUTFIT_COLLECTION", "i32->", towel.list)
+	end
+	towel.list, towel.look, towel.loaded, towel.left = nil, nil, false, nil
+end
+
+-- The prompt's text. Only Lucia has these towels, so Jason keeps the game's own.
+local function towel_text(on: boolean)
+	if on == text_for or clock < next_text then
+		return
+	end
+	local ok, done, why = pcall(function(): (any, any)
+		local ui = (vise :: any).gameui
+		if on then
+			return ui.text_override(LEAVE_AND_DRESS, TOWEL_TEXT)
+		end
+		return ui.text_clear(LEAVE_AND_DRESS)
+	end)
+	if ok and (done ~= false or not on) then
+		text_for = on
+	else
+		next_text = clock + 5.0
+		log("prompt text not set yet: " .. tostring(if ok then why else done))
+	end
+end
+
+-- While she washes: her washing look with a towel, loaded ahead so that it is there when she leaves.
+local function towel_prepare(ped: string)
+	towel.tried = true
+	local ok, list = call("MISC::_REQUEST_OUTFIT_COLLECTION", "->i32")
+	if not ok or not finite(list) or list % 65536 == 65535 then
+		log("no list for the towel")
+		return
+	end
+	towel.list = list
+	towel.piece = BASE_VARIANT .. TOWELS[math.random(#TOWELS)]
+	if not (yes("MISC::_COPY_PED_OUTFIT_TO_COLLECTION", "h,i32->b", ped, list)
+		and yes("MISC::_INSERT_OUTFIT_COLLECTION_ITEM", "i32,u64->b", list, towel.piece)
+		and yes("VISE::_LOAD_OUTFIT_COLLECTION", "i32->b", list))
+	then
+		log("the game did not take towel " .. towel.piece)
+		towel_drop()
+	end
+end
+
+local function towel_load()
+	if towel.list == nil or towel.loaded then
+		return
+	end
+	if towel.look == nil then
+		local _, look = call("MISC::_GET_APPEARANCE_OF_OUTFIT_COLLECTION", "i32->h", towel.list)
+		towel.look = look
+	end
+	towel.loaded = towel.look ~= nil and yes("MISC::_HAS_OUTFIT_REQUEST_LOADED", "h->b", towel.look)
+end
+
+-- Whether she wears the towel and nothing over it. nil: could not be read.
+local function towel_worn(ped: string): boolean?
+	local ok, list = call("MISC::_REQUEST_OUTFIT_COLLECTION", "->i32")
+	if not ok or not finite(list) or list % 65536 == 65535 then
+		return nil
+	end
+	local has, clothes, read = false, false, 0
+	if yes("MISC::_COPY_PED_OUTFIT_TO_COLLECTION", "h,i32->b", ped, list) then
+		for i = 0, 255 do
+			local ok_p, piece = call("VISE::_GET_OUTFIT_COLLECTION_ITEM", "i32,i32->u64", list, i)
+			if not ok_p or type(piece) ~= "string" then
+				read = 0
+				break
+			end
+			if piece == NULL_U64 then
+				break
+			end
+			read += 1
+			local item = string.lower(string.sub(piece, -8))
+			if item == string.sub(towel.piece, -8) then
+				has = true
+			else
+				local _, kind = call("MISC::_GET_KIT_CATEGORY", "u32->u32", tonumber(item, 16))
+				clothes = clothes or CLOTHES[kind] == true
+			end
+		end
+	end
+	call("MISC::_RELEASE_OUTFIT_COLLECTION", "i32->", list)
+	if read == 0 then
+		return nil
+	end
+	return has and not clothes
+end
+
+-- `was`: the outfit slot of the tick before.
+local function towel_tick(ped: string, was: number, slot: number, dt: number)
+	if slot == SHOWER_OUTFIT then
+		if was ~= SHOWER_OUTFIT then
+			towel_drop()
+			towel.tried, towel.washed = false, 0.0
+		end
+		towel.washed += dt
+		if not towel.tried and towel.washed >= ROBE_AFTER then
+			towel_prepare(ped)
+		end
+		towel_load()
+		return
+	end
+	if was == SHOWER_OUTFIT then
+		if slot == ROBE_OUTFIT or towel.list == nil then
+			towel_drop() -- plain Leave
+			return
+		end
+		log(string.format("she leaves to put on towel %s (the game dresses her in slot 0x%08X)", towel.piece, slot))
+		towel.left, towel.next_check, towel.tries = 0.0, 0.0, 0
+	end
+	if towel.left == nil then
+		return
+	end
+	towel.left += dt
+	towel_load()
+	if was ~= slot and was ~= SHOWER_OUTFIT and towel.left > TOWEL_SETTLE then
+		towel_drop() -- another outfit was chosen: that one stays
+		return
+	end
+	if towel.left > TOWEL_WATCH then
+		log(if towel.tries > 0 then "towel done, put on " .. towel.tries .. " time(s)" else "the towel did not load in time")
+		towel_drop()
+		return
+	end
+	if not towel.loaded or towel.left < towel.next_check then
+		return
+	end
+	towel.next_check = towel.left + TOWEL_CHECK
+	if towel.tries == 0 or towel_worn(ped) == false then
+		if towel.tries >= TOWEL_TRIES then
+			log("the towel does not stay on, given up")
+			towel_drop()
+			return
+		end
+		towel.tries += 1
+		call("INVENTORY::_APPLY_INVENTORY_ITEM_TO_PED", "h,h,b->b", ped, towel.look, false)
+	end
+end
+
+-- ============================================================================
 -- Plain Leave: the bathrobe slot holds her washing look while she washes
 -- ============================================================================
 local function robe_back(who: number)
@@ -471,9 +657,17 @@ local function robe_tick(ped: string, dt: number)
 	if robe.old ~= nil and robe.who ~= who then
 		robe_back(robe.who) -- other character now: hers is not worn, safe to put back
 	end
+	towel_text(who == PERSCHAR_LUCIA)
 	local ok_o, slot = call("PERSCHAR::_GET_ACTIVE_PERSCHAR_OUTFIT_HASH", "u32,b->u32", who, false)
 	if not ok_o or not finite(slot) or slot == 0 then
 		return
+	end
+	if who == PERSCHAR_LUCIA then
+		towel_tick(ped, last_slot, slot, dt)
+		last_slot = slot
+	elseif last_slot ~= 0 then
+		towel_drop()
+		last_slot = 0
 	end
 	if slot ~= SHOWER_OUTFIT then
 		robe.since = 0.0
@@ -606,4 +800,4 @@ vise.on_unload(function(reason: string)
 	end
 end)
 
-log("loaded 0.2.1 (R3 switches free / cinematic; plain Leave keeps her bare)")
+log("loaded 0.3.0 (R3 switches free / cinematic; plain Leave keeps her bare; Put On Towel)")

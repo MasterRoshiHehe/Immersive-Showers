@@ -17,15 +17,17 @@ script gives it back to you.
 - **Cinematic camera**: slow shots that follow her hands.
 - Press the **right stick** in to switch between the two.
 - Neither goes through walls. In first person the script steps aside.
-- Plain **Leave** keeps her undressed, without a bathrobe flashing up. **Leave and dress** works as in the game.
+- Plain **Leave** keeps her undressed, without a bathrobe flashing up.
+- **Leave And Dress** becomes **Put On Towel**: Lucia leaves in one of her four bath towels, picked at random. Jason still gets dressed.
 
 ## You need
 
 | What | Version |
 |---|---|
 | Leonida, Xbox Series version, running on PC through a runtime | **1.0.2.1** |
-| [VISE](https://github.com/letilav0/VISE) | played on **1.0.0**. **1.2.0** loads it without errors |
+| [VISE](https://github.com/letilav0/VISE) | played on **1.0.0**. **1.2.1** loads it without errors |
 | A controller | |
+| Optional: [Immersive Bodies](https://github.com/MasterRoshiHehe/Immersive-Bodies). Older builds put her clothes back on over the towel | **1.5.3-r84** |
 
 ## Install
 
@@ -36,8 +38,8 @@ The file keeps its old name from before the mod was renamed. To remove the mod, 
 
 ## Good to know
 
-- **State:** the cameras work in game. The way **Leave** works in 0.2.1 is not confirmed yet. It was made next to a body mod
-  and has not been tried without one.
+- **State:** the cameras and plain **Leave** work in game. The towel is new in 0.3.0 and **not played yet**. The script was made next to
+  Immersive Bodies and has not been tried without it.
 - **Your bathrobe:** while she washes, the wardrobe's Bathrobe outfit is swapped for her washing look, and put back when she
   wears something else. If you close the game while she is still undressed after a plain Leave, that row can stay empty. The
   [More Outfit Slots](https://github.com/MasterRoshiHehe/More-Outfit-Slots) app can reset it.
@@ -46,6 +48,26 @@ The file keeps its old name from before the mod was renamed. To remove the mod, 
 ## Tests
 
 `tests/run.sh` runs the script against a stand-in for the game. It needs [luau](https://github.com/luau-lang/luau/releases).
+
+## Works together with
+
+- **[Immersive Bodies](https://github.com/MasterRoshiHehe/Immersive-Bodies)**: After a shower she stays undressed or in her towel, and her old clothes are not put back on. Optional.
+- **[More Outfit Slots](https://github.com/MasterRoshiHehe/More-Outfit-Slots)**: If the Bathrobe outfit is left empty after a shower, Reset in More Outfit Slots can bring it back. Optional.
+
+## My other Leonida mods
+
+- [Immersive Bodies](https://github.com/MasterRoshiHehe/Immersive-Bodies): CBBE bodies with physics, soft breasts, muscles that grow and body presets
+- [Immersive Clothing](https://github.com/MasterRoshiHehe/Immersive-Clothing): keeps clothes out of her body and out of each other
+- [Open RaceMenu Port](https://github.com/MasterRoshiHehe/Open-RaceMenu-Port): a character editor and outfit menu
+- [More Outfit Slots](https://github.com/MasterRoshiHehe/More-Outfit-Slots): more places to save outfits, on the phone
+- [Immersive Keep Outfit](https://github.com/MasterRoshiHehe/Immersive-Keep-Outfit): she keeps her outfit after loading and after missions
+- [Immersive Hair Growth](https://github.com/MasterRoshiHehe/Immersive-Hair-Growth): hair that grows with time
+- [Immersive Gym Training](https://github.com/MasterRoshiHehe/Immersive-Gym-Training): each exercise trains its own muscles
+- [Immersive Needs](https://github.com/MasterRoshiHehe/Immersive-Needs): hunger and thirst
+- [Immersive Shop Hours](https://github.com/MasterRoshiHehe/Immersive-Shop-Hours): shops close at night
+- [Immersive Mod Wheel](https://github.com/MasterRoshiHehe/Immersive-Mod-Wheel): a MODS tab in the game's own wheel
+- [Immersive Skate](https://github.com/MasterRoshiHehe/Immersive-Skate): Skate 3 skateboarding, with the board as a weapon too
+- [Immersive OStim](https://github.com/MasterRoshiHehe/Immersive-OStimLeonida): OStimGTA with the game's own look and controls (adults only)
 
 ## Credits
 
