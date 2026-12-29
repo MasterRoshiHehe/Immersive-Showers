@@ -93,7 +93,7 @@ The version is the one it is played with. Others may work too. Close the game be
 - **[gta6-immersion-mods](https://github.com/zizizizizizizizizizi/gta6-immersion-mods)** (`shower_cam_unlock`) and
   **Agnaren**'s [Agii's Euphoria](https://github.com/Agnaren/agiis-euphoria): showed which game functions and bones to use. No code is
   taken from either.
-- **Ragingkitttyx**: the towel animation is made from one of their undressing animations for The Sims 4. It was converted for this game, shortened and
+- **[Ragingkitttyx](https://www.patreon.com/ragingkitttyx/posts/new-ww-animation-101087693)**: the towel animation is made from one of their undressing animations for The Sims 4. It was converted for this game, shortened and
   turned round (`source/reverse_clip.py`).
 - **MasterRoshiHehe**: idea, decisions and playtesting. **Claude**: code and text.
 
