@@ -45,25 +45,26 @@ run(4, WASH, { HAIR })
 assert(applies == 0, "nothing while she washes")
 active, on_ped = OWN, { HAIR, SHIRT }
 T += dt tick_fn(dt)
-assert(towel(), "in the towel on the very tick the game dresses her")
+assert(#on_ped == 1 and not towel(), "bare on the very tick the game dresses her")
+run(3.2) assert(not towel(), "not before the buff") run(1.2) assert(towel(), "towel")
 -- 2: the game's clothes come late, twice
 run(0.5) on_ped = { HAIR, SHIRT } run(0.4) assert(towel(), "late clothes 1")
 table.insert(on_ped, SHIRT) run(0.4) assert(towel(), "clothes over the towel")
-run(6) assert(applies == 3 and open == 0, "done, lists let go: " .. applies .. " " .. open)
+run(6) assert(applies == 4 and open == 0, "done, lists let go: " .. applies .. " " .. open)
 -- 3: dressed later by hand: stays
-run(2, SAVED, { HAIR, SHIRT }) assert(not towel() and applies == 3, "own clothes stay")
+run(2, SAVED, { HAIR, SHIRT }) assert(not towel() and applies == 4, "own clothes stay")
 -- 4: another outfit chosen within the five seconds
-run(4, WASH, { HAIR }) run(2.5, OWN, { HAIR, SHIRT }) assert(towel()) local a = applies
+run(4, WASH, { HAIR }) run(4.8, OWN, { HAIR, SHIRT }) assert(towel()) local a = applies
 run(4, SAVED, { HAIR, SHIRT }) assert(applies == a and open == 0, "the chosen outfit stays")
 -- 5: plain Leave
 run(4, WASH, { HAIR }) run(3, ROBE) assert(applies == a and not towel(), "plain Leave: no towel")
 run(1, OWN, { HAIR, SHIRT }) assert(applies == a and open <= 1)
 -- 6: a towel that loads late
-load_after = 5 run(4, WASH, { HAIR }) run(3, OWN, { HAIR, SHIRT }) assert(towel(), "late load") load_after = 0.5 run(4)
+load_after = 7 run(4, WASH, { HAIR }) run(6, OWN, { HAIR, SHIRT }) assert(towel(), "late load") load_after = 0.5 run(4)
 -- 7: something that always dresses her: given up
 run(4, WASH, { HAIR }) a = applies
-active = OWN for _ = 1, 500 do T += dt on_ped = { HAIR, SHIRT } tick_fn(dt) end
-assert(applies - a <= 8 and open == 0, "gives up")
+active = OWN for _ = 1, 1200 do T += dt on_ped = { HAIR, SHIRT } tick_fn(dt) end
+assert(applies - a <= 17 and open == 0, "gives up")
 -- 8: a cutscene in between is no leaving
 run(4, WASH, { HAIR }) a = applies
 N["ANIMSCENE::_IS_CUTSCENE_PLAYING"] = function() return true end run(1, OWN, { HAIR, SHIRT })
@@ -72,7 +73,7 @@ assert(applies == a and open == 0, "cutscene")
 -- 9: all four turn up
 local seen, n = {}, 0
 for _ = 1, 80 do
-	run(2.2, WASH, { HAIR }) run(0.1, OWN, { HAIR, SHIRT }) local t = towel() assert(t)
+	run(2.2, WASH, { HAIR }) run(4.8, OWN, { HAIR, SHIRT }) local t = towel() assert(t)
 	if not seen[t] then seen[t] = true n += 1 end
 	run(5.2)
 end

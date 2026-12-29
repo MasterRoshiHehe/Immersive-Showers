@@ -45,6 +45,14 @@ N["ENTITY::IS_ENTITY_DEAD"] = function() return false end
 N["PED::IS_PED_IN_ANY_VEHICLE"] = function() return false end
 N["PED::IS_PED_IN_COMBAT"] = function() return false end
 N["PED::IS_PED_RAGDOLL"] = function() return false end
+N["PED::IS_PED_FALLING"] = function() return false end
+N["CAMERA::IS_SCREEN_FADED_OUT"] = function() return false end
+N["OBJECT::GET_CLOSEST_OBJECT_OF_TYPE"] = function() return nil end
+N["PAD::GET_CONTROL_NORMAL"] = function() return 0 end
+N["PLAYER::IS_PLAYER_FREE_FOR_AMBIENT_TASK"] = function() return true end
+N["PED::_GET_STAMINA_DEPLETION_MULTIPLIER"] = function() return 1 end
+N["PED::_GET_STAMINA_RECHARGE_MULTIPLIER"] = function() return 1 end
+N["AUDIO::_GET_PLAYING_SPEECH_CONTEXT"] = function() return 0 end
 N["PED::IS_PED_SWIMMING"] = function() return false end
 N["INTERIOR::GET_INTERIOR_FROM_ENTITY"] = function() return 77 end
 N["PED::_GET_PED_WETNESS_AMOUNT"] = function() return 0 end
@@ -55,6 +63,10 @@ N["TASK::IS_PED_ACTIVE_IN_SCENARIO"] = function() return false end
 N["TASK::PED_HAS_USE_SCENARIO_TASK"] = function() return false end
 N["TASK::IS_PED_RUNNING_TASK_ITEM_INTERACTION"] = function() return false end
 N["CAMERA::IS_GAMEPLAY_CAM_RENDERING"] = function() return not rendering end
+game_cam = { 0, -1.2, 1.4, 0 } -- where the game's own camera is, and its heading in radians
+N["CAMERA::GET_FINAL_RENDERED_CAM_COORD"] = function() return game_cam[1], game_cam[2], game_cam[3] end
+N["CAMERA::GET_FINAL_RENDERED_CAM_ROT"] = function() return 0, 0, game_cam[4] end
+N["ENTITY::GET_ENTITY_MODEL"] = function() return "0x0000000000000001" end
 N["CAMERA::IS_FIRST_PERSON_CAMERA_ACTIVE"] = function() return fp end
 N["ENTITY::GET_ENTITY_HEADING"] = function() return math.rad(30) end
 N["ENTITY::GET_ENTITY_COORDS"] = function() return ped[1], ped[2], ped[3] end
@@ -68,9 +80,10 @@ N["SHAPETEST::START_EXPENSIVE_SYNCHRONOUS_SHAPE_TEST_LOS_PROBE"] = function(sx, 
 	last_hit = trace(sx, sy, sz, ex, ey, ez)
 	return 5
 end
-N["SHAPETEST::GET_SHAPE_TEST_RESULT"] = function(_, hit, e)
+N["SHAPETEST::GET_SHAPE_TEST_RESULT"] = function(_, hit, e, _, ent)
 	if last_hit then
 		buffer.writei32(hit, 0, 1)
+		if hit_handle then buffer.writestring(ent, 0, hit_handle) end
 		buffer.writef32(e, 0, last_hit[1]) buffer.writef32(e, 4, last_hit[2]) buffer.writef32(e, 8, last_hit[3])
 	else
 		buffer.writei32(hit, 0, 0)
@@ -104,11 +117,15 @@ vise = {
 			if not f then error("no native " .. name) end
 			return f(...)
 		end,
-		handle_valid = function(h) return h ~= nil end,
+		handle_valid = function(h) return h ~= nil and h ~= string.rep("\0", 16) end,
 	},
 	input = {
 		pad_axis = function(a) return if a == "RX" then rx else 0 end,
 		pad_just_pressed = function(b)
+			if b == "CROSS" or b == "CIRCLE" or b == "SQUARE" or b == "TRIANGLE" then
+				if button_now == b then button_now = nil return true end
+				return false
+			end
 			if b ~= "R3" then error("unknown button " .. b) end
 			for i, t in r3_at do
 				if T >= t then table.remove(r3_at, i) return true end
@@ -120,3 +137,23 @@ vise = {
 	on_unload = function(f) unload_fn = f end,
 }
 
+-- Immersive Undress, there only in scen5
+handlers, bares = {}, 0
+vise.events = {
+	on = function(n, f) handlers[n] = f end,
+	emit = function(n)
+		if n == "immersive_showers.say" then return end
+		assert(n == "immersive_undress.bare") bares += 1
+	end,
+}
+if WITH_UNDRESS then
+	require = function(name)
+		if name == "immersive_undress_clips" then
+			return {
+				shirt_off = { dict = "undress@shirt_off", clip = "shirt_off", seconds = 2.158, change = 0.93, normal = 0.568 },
+				bra_on = { dict = "undress@bra_on", clip = "bra_on", seconds = 1.357, change = 0.98, normal = 0.617 },
+			}
+		end
+		return { fast_animations = false }
+	end
+end

@@ -26,12 +26,14 @@ assert(handles[0xE2C176D8] == 500 and freed(901), "robe not restored / ours not 
 run(20, function(t) return if t < 17 then 0xA714BF1A else 0x22222222 end)
 print("robe slot after leave-and-dress:", handles[0xE2C176D8], "released:", table.concat(released, ","))
 assert(handles[0xE2C176D8] == 500 and swaps == 4)
--- 3: came into the wash wearing the bathrobe slot: never touched
-local before = swaps
+-- 3: a second wash after plain Leave: prepared as well, the same bathrobe comes back
 run(22, function() return 0xE2C176D8 end)
+local before = swaps
 run(27, function() return 0xA714BF1A end)
+assert(swaps == before + 1, "second wash not prepared")
 run(29, function() return 0xE2C176D8 end)
-assert(swaps == before and handles[0xE2C176D8] == 500, "touched a worn bathrobe")
+run(30, function() return 0x22222222 end)
+assert(handles[0xE2C176D8] == 500 and not freed(500), "bathrobe")
 for _, l in logs do if string.find(l, "bathrobe") then print(l) end end
 print("ROBE CHECKS PASSED")
 -- 4: a new bathrobe saved while swapped: it stays, old list released

@@ -1,11 +1,14 @@
-For Leonida 1.0.2.1 and VISE. Copy the `scripts` folder into your VISE folder. Contains nudity.
+For Leonida 1.0.2.1 and VISE. Copy the `plugins` and `scripts` folders into your VISE folder. Contains nudity.
 
-**New since 0.2.1**
-- **Leave And Dress** is now **Put On Towel** for Lucia: she leaves in one of her four bath towels, picked at random. Plain **Leave** still keeps her undressed.
+**New since 0.3.0**
+- **Lucia talks in the shower.** Now and then she says one of 23 of her own lines on the way in, while washing or on the way out, with a face that fits. The game plays its own recordings, none are in the download. `voice = false` at the top of the script turns it off.
+- **The towel waits its turn.** She stays bare until the game has walked her out of the shower, and then puts the towel on.
+- **Towels in reach.** Without clothes near a towel or a towel rack, she gets the prompt **Put On Towel**. It works indoors and at a Homestead home.
+- No bathrobe flashes up at a second shower. The mod's camera waits for the game's opening shot.
 
-**If you use [Immersive Bodies](https://github.com/MasterRoshiHehe/Immersive-Bodies), update it to 1.5.3-r84 as well.** Older builds put her clothes back on over the towel.
+**If you use [Immersive Bodies](https://github.com/MasterRoshiHehe/Immersive-Bodies), update it to 1.5.3-r86 or newer.** Older builds put her clothes back on while she should be bare.
 
-**Not played yet:** the towel is tested outside the game only. The cameras have been played.
+**State:** the lines have played in the game. The towel changes and the fixes of 0.5.1 are tested outside the game only. The sound of the shower can start again after she has left; the cause is not found yet.
 
 ---
 Vibecoded with Claude. Unofficial and not affiliated with the rightful copyright owners, who reserve all rights to the names and content. No game files are included.

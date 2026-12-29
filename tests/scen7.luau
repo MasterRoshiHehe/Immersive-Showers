@@ -1,0 +1,129 @@
+-- scen7, set up as scen5: The towel goes on with the clips of Immersive Undress, from the shower and from towels in reach
+local dt = 1 / 60
+local LUCIA, JASON = 0xD058819F, 0x072B3FF4
+local WASH, ROBE, OWN, SAVED = 0xA714BF1A, 0xE2C176D8, 0x11111111, 0x22222222
+local SHIRT, HAIR = "0x44e21c9000000007", "0x44e21c9000000009"
+local TOWELS = { ["0x44e21c90affeb862"] = true, ["0x44e21c908198a85b"] = true, ["0x44e21c909ffb4e19"] = true, ["0x44e21c902d540ef6"] = true }
+local who, active, on_ped = LUCIA, OWN, { HAIR, SHIRT }
+local lists, open, next_list, applies, load_after, asked = {}, 0, 900, 0, 0.5, {}
+local texts = {}
+vise.gameui = {
+	text_override = function(h, t) texts[h] = t return true end,
+	text_clear = function(h) texts[h] = nil return true end,
+}
+N["PLAYER::_GET_PLAYER_CHARACTER_HASH"] = function() return who end
+N["PERSCHAR::_GET_ACTIVE_PERSCHAR_OUTFIT_HASH"] = function() return active end
+local robe_list = 500
+N["PERSCHAR::_GET_HANDLE_OF_PERSCHAR_OUTFIT"] = function() return robe_list end
+N["PERSCHAR::_SET_HANDLE_OF_PERSCHAR_OUTFIT"] = function(_, h) robe_list = h return true end
+N["MISC::_REQUEST_OUTFIT_COLLECTION"] = function() next_list += 1 open += 1 lists[next_list] = {} return next_list end
+N["MISC::_RELEASE_OUTFIT_COLLECTION"] = function(h) if h ~= 500 then assert(lists[h], "released twice") lists[h] = nil open -= 1 end end
+N["MISC::_COPY_PED_OUTFIT_TO_COLLECTION"] = function(_, l) lists[l] = table.clone(on_ped) return true end
+N["MISC::_INSERT_OUTFIT_COLLECTION_ITEM"] = function(l, p) table.insert(lists[l], p) return true end
+N["VISE::_LOAD_OUTFIT_COLLECTION"] = function(l) asked[l] = T return true end
+N["VISE::_GET_OUTFIT_COLLECTION_ITEM"] = function(l, i) return lists[l][i + 1] or "0x0000000000000000" end
+N["MISC::_GET_APPEARANCE_OF_OUTFIT_COLLECTION"] = function(l) return "L" .. l end
+N["MISC::_HAS_OUTFIT_REQUEST_LOADED"] = function(h) return T - asked[tonumber(string.sub(h, 2))] >= load_after end
+N["MISC::_GET_KIT_CATEGORY"] = function(i) return if i == 7 then 0xB7174333 else 0x12345678 end
+N["INVENTORY::_APPLY_INVENTORY_ITEM_TO_PED"] = function(_, look) applies += 1 on_ped = table.clone(lists[tonumber(string.sub(look, 2))]) return true end
+
+-- clips on a clock of their own
+local playing, plays, stops, starts_ok, scenario = nil, {}, 0, true, false
+local SECONDS = { towel_on = 2.158, bra_on = 1.357 }
+vise.joaat = function(s) return s end
+vise.anim = {
+	dict_exists = function(d) return d == "showers@towel_on" or d == "undress@bra_on" end,
+	request_dict = function() end,
+	play = function(_, d, c, o)
+		assert(o.secondary_flags == 1 and o.filter == "upperbody_filter" and not o.upper_body, "walkable")
+		assert(o.rate >= 0.05, "VISE has no backwards")
+		table.insert(plays, c)
+		if starts_ok then playing = { d = d, c = c, t0 = T, rate = o.rate } end
+	end,
+	is_playing = function(_, d, c) return playing ~= nil and playing.d == d and playing.c == c and (T - playing.t0) * playing.rate < SECONDS[c] end,
+	stop = function() stops += 1 playing = nil end,
+}
+N["ENTITY::GET_ENTITY_ANIM_CURRENT_TIME"] = function(_, _, c) return (T - playing.t0) * playing.rate / SECONDS[c] end
+N["PED::IS_PED_USING_ANY_SCENARIO"] = function() return scenario end
+local label, deleted, shown, press = nil, 0, false, false
+vise.gameui.text_set = function(_, t) label = t return true end
+N["HUD::_UI_PROMPT_REGISTER_BEGIN"] = function() assert(not shown, "two prompts") shown = true return 7 end
+N["HUD::_UI_PROMPT_DELETE"] = function(i) assert(i == 7 and shown) shown = false deleted += 1 end
+N["HUD::_UI_PROMPT_IS_JUST_PRESSED"] = function() local p = press press = false return p end
+for _, n in { "_UI_PROMPT_SET_TYPE", "_UI_PROMPT_SET_CONTROL_ACTION", "_UI_PROMPT_SET_STANDARD_MODE", "UI_PROMPT_SET_TEXT",
+	"_UI_PROMPT_SET_ATTRIBUTE", "_UI_PROMPT_SET_VISIBLE", "_UI_PROMPT_SET_ENABLED", "_UI_PROMPT_END_REGISTRATION" } do
+	N["HUD::" .. n] = function() end
+end
+local interior, rack = 77, nil
+N["INTERIOR::GET_INTERIOR_FROM_ENTITY"] = function() return interior end
+N["ENTITY::IS_ENTITY_VISIBLE"] = function() return true end
+N["OBJECT::GET_CLOSEST_OBJECT_OF_TYPE"] = function(_, _, _, r, m) return if rack and m == "0x20adf4997f9dc044" then "RACK" else nil end
+N["ENTITY::GET_ENTITY_COORDS"] = function(h) if h == "RACK" then return rack[1], rack[2], rack[3] end return ped[1], ped[2], ped[3] end
+T = 0
+local function run(seconds, slot, wears)
+	local to = T + seconds
+	if slot then active = slot end
+	if wears then on_ped = wears end
+	while T < to do T += dt tick_fn(dt) end
+end
+local function towel()
+	local n = 0
+	for _, p in on_ped do if TOWELS[p] then n += 1 end end
+	return n == 1 and not table.find(on_ped, SHIRT)
+end
+local function has(p) return table.find(on_ped, p) ~= nil end
+local function until_towel(most) local t = T while not towel() and T - t < most do T += dt tick_fn(dt) end return T - t end
+
+-- the slot's list, filled with the real bathrobe by the game before each wash
+local ROBEPIECE = "0x44e21c9000000007"
+lists[500] = { HAIR, ROBEPIECE }
+local function found(s) for i = #logs, 1, -1 do if string.find(logs[i], s, 1, true) then return true end end return false end
+local function in_slot() return table.find(lists[robe_list], ROBEPIECE) ~= nil end
+local function leave(slot, button) button_now = button run(0.5) active = slot on_ped = table.clone(lists[robe_list]) if slot ~= ROBE then on_ped = { HAIR, SHIRT } end end
+on_ped = { HAIR, SHIRT } run(1, OWN)
+-- 1: plain Leave, then a second wash: the game has put the bathrobe back into the slot
+run(5, WASH, { HAIR }) assert(not in_slot(), "first wash") leave(ROBE, "CIRCLE") run(8)
+assert(not towel() and not has(ROBEPIECE) and #plays == 0, "plain Leave stays bare")
+lists[robe_list] = { HAIR, ROBEPIECE } -- same list, new contents
+run(5, WASH, { HAIR }) assert(not in_slot(), "second wash: bathrobe still in the slot")
+assert(found("the game had put the bathrobe back"))
+-- Put On Towel gives the bathrobe slot again: no bathrobe to be seen, and the towel with its animation
+leave(ROBE, "SQUARE") T += dt tick_fn(dt) assert(not has(ROBEPIECE), "flash")
+assert(until_towel(12) < 7 and #plays >= 1, "towel after the second wash") run(10) assert(towel() and #plays == 2, #plays)
+-- from her own clothes: the buttons are learned
+run(1, OWN, { HAIR, SHIRT }) assert(robe_list == 500 and table.find(lists[500], ROBEPIECE), "bathrobe back in its slot") assert(open == 0, open)
+run(5, WASH, { HAIR }) leave(OWN, "SQUARE") run(16) assert(towel())
+run(1, SAVED, { HAIR, SHIRT }) run(5, WASH, { HAIR }) leave(ROBE, "CIRCLE") run(8) assert(not towel(), "plain")
+plays = {} run(5, WASH, { HAIR }) button_now = "TRIANGLE" run(0.5) leave(ROBE, "CIRCLE") run(14) assert(not towel() and #plays == 0, "plain Leave twice in a row")
+run(5, WASH, { HAIR }) leave(ROBE, "SQUARE") run(14) assert(towel() and #plays == 2, "towel by its button")
+-- the game makes a new list for the slot
+run(1, OWN, { HAIR, SHIRT }) run(5, WASH, { HAIR }) open += 1 lists[499] = { HAIR, ROBEPIECE } robe_list = 499 run(2.1) assert(not in_slot())
+leave(ROBE, "CIRCLE") run(3) run(1, OWN, { HAIR, SHIRT }) assert(robe_list == 499 and open == 2, open) -- the list the game threw out of the slot is the game's to free
+-- 2: the opening shot. close-up from 0 to 3.2 s of the wash, then the shower camera
+local GP = N["CAMERA::IS_GAMEPLAY_CAM_RENDERING"]
+local function shot(cut_at, normal_at)
+	run(1, OWN, { HAIR, SHIRT }) active = WASH on_ped = { HAIR }
+	local t0 = T
+	N["CAMERA::IS_GAMEPLAY_CAM_RENDERING"] = function() return not rendering and T - t0 >= normal_at end
+	while not cam_exists and T - t0 < 20 do
+		T += dt
+		local t = T - t0
+		game_cam = if t < cut_at then { 0.3 + 0.1 * t, 0.5, 1.2, 0.2 * t } else { 0, -1.2, 1.5, 0 }
+		tick_fn(dt)
+	end
+	local at = T - t0
+	run(2) assert(cam_exists and rendering) run(1, OWN, { HAIR, SHIRT }) assert(not cam_exists)
+	N["CAMERA::IS_GAMEPLAY_CAM_RENDERING"] = GP
+	return at
+end
+local a1, a2, a3, a4 = shot(3.2, 99), shot(99, 2.7), shot(99, 99), shot(99, 0)
+print(string.format("camera taken: cut %.2f, normal camera back %.2f, neither %.2f, no shot %.2f", a1, a2, a3, a4))
+assert(math.abs(a1 - 3.2) < 0.05 and math.abs(a2 - 2.7) < 0.05 and math.abs(a3 - 9) < 0.05 and math.abs(a4 - 1.5) < 0.05)
+-- 3: a rack that only the look ahead finds; other things are named once
+run(12) hit_handle = "RACKRACKRACKRACK" local model = "0x0000000000000abc"
+N["ENTITY::GET_ENTITY_MODEL"] = function() return model end
+on_ped = { HAIR } run(4) assert(not shown and found("she faces model 0x0000000000000abc"))
+model = "0xD6CCEEEA3ECEEC54" run(3) assert(shown, "rack ahead")
+press = true assert(until_towel(9) < 4) run(6) assert(towel())
+for _, l in logs do if string.find(l, "warn:") or string.find(l, "error") then error(l) end end
+print("SECOND SHOWER, OPENING SHOT AND RACK CHECKS PASSED")

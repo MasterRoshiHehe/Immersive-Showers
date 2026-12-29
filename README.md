@@ -18,7 +18,10 @@ script gives it back to you.
 - Press the **right stick** in to switch between the two.
 - Neither goes through walls. In first person the script steps aside.
 - Plain **Leave** keeps her undressed, without a bathrobe flashing up.
-- **Leave And Dress** becomes **Put On Towel**: Lucia leaves in one of her four bath towels, picked at random. Jason still gets dressed.
+- **Leave And Dress** becomes **Put On Towel**: Lucia leaves in one of her four bath towels, picked at random. She puts it on once she is out of the shower. Jason still gets dressed.
+- **Towels in reach**: without clothes near a towel or a towel rack, Lucia gets the prompt **Put On Towel**, indoors and at a Homestead home.
+- **Lucia talks**: now and then she says one of 23 of her own lines on the way in, while washing or on the way out, with a face that fits. The
+  recordings are the game's own and are not included.
 
 ## You need
 
@@ -27,27 +30,32 @@ script gives it back to you.
 | Leonida, Xbox Series version, running on PC through a runtime | **1.0.2.1** |
 | [VISE](https://github.com/letilav0/VISE) | played on **1.0.0**. **1.2.1** loads it without errors |
 | A controller | |
-| Optional: [Immersive Bodies](https://github.com/MasterRoshiHehe/Immersive-Bodies). Older builds put her clothes back on over the towel | **1.5.3-r84** |
+| Optional: [Immersive Bodies](https://github.com/MasterRoshiHehe/Immersive-Bodies). Older builds put her clothes back on while she should be bare | **1.5.3-r86** |
 
 ## Install
 
 1. Close the game.
-2. Download the zip from this page's **Releases** and copy `scripts\better_shower.luau` into the `scripts` folder of your VISE folder (the folder with `vise_core.dll` in it).
+2. Download the zip from this page's **Releases** and copy its `plugins` and `scripts` folders into your VISE folder (the folder with `vise_core.dll` in it).
 
-The file keeps its old name from before the mod was renamed. To remove the mod, delete it. Distances, speeds and the starting camera are at the top of the file.
+The script keeps its old name from before the mod was renamed. To remove the mod, delete `scripts\better_shower.luau` and `plugins\immersive_showers_voice.asi`.
+Distances, speeds, the starting camera and how often she talks are at the top of the script. `voice = false` keeps her silent, and so does leaving out the plugin.
 
 ## Good to know
 
-- **State:** the cameras and plain **Leave** work in game. The towel is new in 0.3.0 and **not played yet**. The script was made next to
+- **State:** the cameras and plain **Leave** work in game. Her lines have played in the game. The towel after the shower, towels in
+  reach and the fixes of 0.5.1 are **not confirmed in play yet**. The script was made next to
   Immersive Bodies and has not been tried without it.
 - **Your bathrobe:** while she washes, the wardrobe's Bathrobe outfit is swapped for her washing look, and put back when she
   wears something else. If you close the game while she is still undressed after a plain Leave, that row can stay empty. The
   [More Outfit Slots](https://github.com/MasterRoshiHehe/More-Outfit-Slots) app can reset it.
+- The sound of the shower can start again after she has left. The cause is not found yet.
+- A towel rack that is built into a room may not be found.
 - Bathtubs are supported in the script but not confirmed.
 
-## Tests
+## Build and tests
 
 `tests/run.sh` runs the script against a stand-in for the game. It needs [luau](https://github.com/luau-lang/luau/releases).
+`source/build.sh` builds the small plugin that asks the game for her lines, with MinGW and VISE's `sdk/include`.
 
 ## Settings for mods by others
 
@@ -56,6 +64,7 @@ The version is the one it is played with. Others may work too. Close the game be
 | Mod | What happens | Settings |
 |---|---|---|
 | [Native First Person](https://github.com/0xAuro/NativeFirstPerson) (0.7.0) | In first person the shower camera steps aside. | Nothing to change |
+| Homestead (0.5.3) | At its homes she can put on a towel at the towels and towel racks you placed. | Nothing to change |
 
 ## Works together with
 
